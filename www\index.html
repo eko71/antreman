@@ -1,0 +1,99 @@
+<!doctype html><html lang="tr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Hedef 80</title>
+<meta name="claude:search" content="Takvimli fitness uygulaması örneği. Antrenman günleri işaretlenir, 3 boyutlu insan modeli hareketleri gösterir, kilo, adım ve fotoğraf takibi yapılır.">
+<style>
+:root{box-sizing:border-box;padding:env(safe-area-inset-top,0) 0 env(safe-area-inset-bottom,0);color-scheme:light}
+body{margin:0;background:#eef7ff;color:#17324d;font:16px/1.4 system-ui,sans-serif}
+main{max-width:430px;margin:auto;padding:12px 12px 84px}header{display:flex;gap:8px;align-items:center}h1{font-size:1.3rem;margin:6px 0}
+section{background:#fff;border-radius:16px;padding:12px;margin:10px 0}
+button,input,.b{font:inherit;border:0;border-radius:10px;padding:10px;background:#d9ecff;color:#0b4f8a}.p{background:#ff7a1a;color:#fff}
+.g{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;text-align:center}.g button{padding:8px 0;position:relative}.g .x::after{content:"✕";position:absolute;inset:0;font-size:1.7rem;line-height:36px;color:#e0332b}.g .t{outline:2px solid #ff7a1a}.cal .g button{background:none;color:#333;border-radius:4px}.cal .g button:nth-of-type(n){font-size:1.05rem}.cal .g .su{color:#b0685c}.cal .g .hol{background:#f7ddd5}.cal .g .pl{border-bottom:3px solid #ff7a1a}.ay{font:2.6rem Georgia,serif}.yil{float:right;font:1.9rem Georgia,serif;color:#b0685c;margin-top:10px}.wd{font-size:.7rem;color:#777;border-bottom:1px solid #999;padding-bottom:4px}.mini{display:flex;gap:16px;margin-top:10px}.mini div{flex:1;font-size:.65rem}.mini p{display:grid;grid-template-columns:repeat(7,1fr);text-align:center;margin:2px 0}
+.w{display:block;width:100%;margin:6px 0;text-align:left}
+nav{position:fixed;bottom:0;left:0;right:0;display:flex;background:#fff;padding:6px 6px calc(6px + env(safe-area-inset-bottom,0px))}nav button{flex:1;background:none;font-size:.75rem;padding:6px 0}
+img,canvas{width:100%;border-radius:12px;touch-action:pan-y}progress{width:100%;accent-color:#ff7a1a}nav[hidden]{display:none}body{background:linear-gradient(160deg,#fff1e2,#e4f4ff 45%,#eafbe7) fixed}h1{color:#e8590c}#v>*{animation:in .4s ease both}button,.b{transition:transform .15s}button:active,.b:active{transform:scale(.92)}@keyframes in{from{opacity:0;transform:translateX(30px)}}.gaz{background:linear-gradient(120deg,#ff7a1a,#e83e8c);color:#fff;font-weight:700;font-size:1.15rem}@media(prefers-reduced-motion:reduce){#v>*{animation:none}}
+</style></head><body><main><header><button id="bk">‹ Geri</button><h1 id="h"></h1></header><div id="v"></div></main><nav id="n"></nav>
+<script src="three.min.js"></script><script>
+const K='hedef80';let s={x:{},kg:{},ph:{},st:{},w:{},log:{},goal:80,step:8000,snd:true};
+try{Object.assign(s,JSON.parse(localStorage.getItem(K))||{})}catch(e){}
+const save=()=>{try{localStorage.setItem(K,JSON.stringify(s));return true}catch(e){alertBox('Depolama dolu, kaydedilemedi.');return false}};
+const alertBox=m=>v.insertAdjacentHTML('afterbegin',`<section>${m}</section>`);
+const iso=(d=new Date())=>new Date(d-d.getTimezoneOffset()*6e4).toISOString().slice(0,10),today=iso();
+let ac,mu;function beep(f=660,d=.15){if(!s.snd)return;ac=ac||new AudioContext();ac.resume();const o=ac.createOscillator(),g=ac.createGain();o.frequency.value=f;g.gain.value=.12;o.connect(g);g.connect(ac.destination);o.start();o.stop(ac.currentTime+d)}
+function tone(f,d,ty,vol,f2){ac=ac||new AudioContext();ac.resume();const o=ac.createOscillator(),g=ac.createGain(),t=ac.currentTime;o.type=ty;o.frequency.setValueAtTime(f,t);if(f2)o.frequency.exponentialRampToValueAtTime(f2,t+d);g.gain.setValueAtTime(vol,t);g.gain.exponentialRampToValueAtTime(.001,t+d);o.connect(g);g.connect(ac.destination);o.start(t);o.stop(t+d)}
+function beatOff(){clearInterval(mu);mu=0}
+function beatOn(){if(mu||!s.snd)return;let i=0;mu=setInterval(()=>{const k=i++%16;if(k%4==0)tone(150,.15,'sine',.5,40);if(k%4==2)tone(6000,.04,'square',.04);tone([110,110,165,110,131,131,196,147][k>>1],.11,'sawtooth',.07)},117)}
+function music(){mu?beatOff():beatOn()}
+let R,tm;const GUN={1:'Pazartesi',2:'Salı',4:'Perşembe',5:'Cuma'};
+const D={1:[[0,'Yerde göğüs press',3,'8-12',90],[1,'Tek kol row',3,'10-12',90],[2,'Omuz press',3,'8-12',90],[8,'Negatif barfiks',3,'3-5',120],[3,'Z bar curl',3,'10-12',60],[9,'Baş üstü triceps',3,'10-15',60]],
+2:[[4,'Goblet squat',3,'10-15',90],[5,'Romanian deadlift',3,'8-12',120],[10,'Geriye lunge',2,'10',90],[7,'Glute bridge',3,'12-15',60],[11,'Dead bug',3,'8',45],[12,'Plank',3,'20-40 sn',45]],
+4:[[6,'Şınav',3,'maks-2',90],[1,'Eğilerek halter row',3,'8-12',90],[13,'Yana açış',3,'12-15',60],[14,'Barda asılma',3,'20-30 sn',60],[18,'Hammer curl',3,'10-12',60],[15,'Yerde Z bar triceps',3,'10-12',60]],
+5:[[5,'Halter deadlift',3,'8-10',120],[4,'Yavaş goblet squat',3,'10-12',90],[10,'Lunge',3,'8',90],[16,'Baldır kaldırma',3,'15-20',45],[17,'Yerde diz çekme',3,'10-15',45],[12,'Plank',3,'20-40 sn',45]]};
+const S=[100,35,100,55,100,80,100,100,100,95,100,122,100,148];
+const E=[
+['Yerde göğüs press','3×8-12','db',[40,135,60,140,70,148,70,115,115,140,140,112,155,148],[40,135,60,140,62,112,64,84,115,140,140,112,155,148]],
+['Eğilerek row','3×8-12','bar',[55,62,72,72,80,98,82,122,118,85,110,115,112,148],[55,62,72,72,98,68,86,90,118,85,110,115,112,148]],
+['Omuz press','3×8-12','db',[100,35,100,55,118,70,112,48,100,95,100,122,100,148],[100,35,100,55,104,30,102,8,100,95,100,122,100,148]],
+['Z bar curl','3×10-12','bar',S,[100,35,100,55,100,82,120,60,100,95,100,122,100,148]],
+['Goblet squat','3×10-15','db',[100,35,100,55,108,75,116,62,100,95,100,122,100,148],[108,67,100,85,110,104,118,92,78,122,112,120,100,148]],
+['Romanian deadlift','3×8-12','bar',S,[148,66,130,72,131,98,132,122,84,90,102,118,100,148]],
+['Şınav','3×maks-2','',[45,93,62,102,60,124,62,146,108,118,138,132,170,146],[45,121,62,130,82,128,62,146,108,136,138,142,170,146]],
+['Glute bridge','3×12-15','',[40,140,58,144,80,146,100,146,108,142,132,112,145,148],[40,140,58,144,80,146,100,146,106,116,136,108,145,148]],
+['Negatif barfiks','3×3-5','',[112,48,100,62,108,38,100,12,98,104,104,122,90,134],[104,70,100,86,102,50,100,12,98,126,110,138,96,146],'pull'],
+['Baş üstü triceps','3×10-15','db',[104,36,100,55,106,28,84,44,100,95,100,122,100,148],[104,36,100,55,106,28,108,4,100,95,100,122,100,148]],
+['Lunge','3×8-10','',[100,33,100,52,100,75,100,97,100,92,118,118,118,148,88,120,70,148],[100,52,100,71,100,94,100,116,100,111,130,115,128,148,86,142,58,146]],
+['Dead bug','3×8','',[45,138,65,142,66,115,66,90,115,142,115,115,140,115,115,115,140,115],[45,138,65,142,45,125,25,118,115,142,115,115,140,115,148,134,178,138]],
+['Plank','3×20-40 sn','',[48,105,64,114,62,146,40,146,112,124,142,134,172,146],[48,107,64,116,62,146,40,146,112,127,142,136,172,146]],
+['Yana açış','3×12-15','db',S,[100,35,100,55,126,56,150,55,100,95,100,122,100,148],'lat'],
+['Barda asılma','3×20-30 sn','',[100,48,100,62,101,38,100,12,100,104,104,124,92,138],[100,52,100,66,101,40,100,12,100,108,104,128,92,142],'pull'],
+['Yerde Z bar triceps','3×10-12','bar',[40,135,60,140,62,112,34,112,115,140,140,112,155,148],[40,135,60,140,62,112,64,84,115,140,140,112,155,148]],
+['Baldır kaldırma','3×15-20','db',S,[100,23,100,43,100,68,100,88,100,83,100,110,100,138]],
+['Yerde diz çekme','3×10-15','',[40,140,58,144,80,146,100,146,108,142,140,128,170,146],[40,140,58,144,80,146,100,146,108,142,100,108,130,110]],
+['Hammer curl','3×10-12','db',S,[100,35,100,55,100,82,120,60,100,95,100,122,100,148]]];
+let hist=[['start']],m=new Date(2027,0,1),raf;
+const GAZ=['Bugün yaptığın set, yarınki gücün.','80 kilo seni bekliyor, hadi!','Kollar kendi kendine büyümez. Kalk!','Sadece başla, gerisi gelir.','Dünkü halini geç, yeter.','Bir ✕ daha at, seriyi büyüt.','Mazeret değil, tekrar say!'];
+const ay=d=>d.toLocaleDateString('tr',{month:'long'}),bos=(y,mo)=>'<i></i>'.repeat((new Date(y,mo,1).getDay()+6)%7);
+const mini=d=>{const y=d.getFullYear(),mo=d.getMonth();let c=`<div><b>${ay(d)} ${y}</b><p>`+bos(y,mo);for(let i=1;i<=new Date(y,mo+1,0).getDate();i++)c+=`<span>${i}</span>`;return c+'</p></div>'};
+const go=(...a)=>{hist.push(a);render()};bk.onclick=()=>{hist.pop();render()};
+[['home','📅 Takvim'],['list','🏋️ Antrenman'],['kg','⚖️ Kilo'],['photo','📷 Fotoğraf'],['goal','🎯 Hedef'],['set','⚙️ Ayar']].forEach(([k,t])=>{const b=document.createElement('button');b.textContent=t;b.onclick=()=>{hist=[['home']];k=='home'?render():go(k)};n.append(b)});
+function render(){cancelAnimationFrame(raf);clearInterval(tm);beatOff();const[p,a]=hist.at(-1);bk.hidden=hist.length<2;v.innerHTML='';n.hidden=p=='start';
+const sec=x=>v.insertAdjacentHTML('beforeend',`<section>${x}</section>`);
+if(p=='start'){h.textContent='Hedef 80';sec(`<center><svg viewBox="0 0 100 100" width="96"><rect width="100" height="100" rx="22" fill="#ff7a1a"/><path d="M25 50H75M25 32V68M75 32V68M15 40V60M85 40V60" stroke="#fff" stroke-width="8" stroke-linecap="round"/></svg></center><canvas id="cv"></canvas><button class="p w" id="basla">BAŞLA</button>`);basla.onclick=()=>{beep(880,.3);hist=[['home']];render()};try{three(E[4])}catch(x){alertBox('3B görüntü yüklenemedi. İnternet bağlantısını kontrol et.')}}
+if(p=='home'){h.textContent='Bugün de gel!';const z=new Date();sec(`<div>${z.getHours()>=18&&[1,2,4,5].includes(z.getDay())&&!s.x[today]?'⏰ Saat 6 oldu, antrenmana! ':''}${GAZ[z.getDate()%GAZ.length]}</div>`);v.lastElementChild.className='gaz';const y=m.getFullYear(),mo=m.getMonth();let c=`<div class="cal"><span class="yil">${y}</span><span class="ay">${ay(m)}</span> <small>${m.toLocaleDateString('en',{month:'long'}).toUpperCase()}</small><div class="g">`+['PZT','SAL','ÇAR','PER','CUM','CMT','PAZ'].map(d=>`<span class="wd">${d}</span>`).join('')+bos(y,mo);
+for(let d=1;d<=new Date(y,mo+1,0).getDate();d++){const k=iso(new Date(y,mo,d));const w=new Date(y,mo,d).getDay();c+=`<button data-d="${k}" class="${s.x[k]?'x':''} ${k==today?'t':''} ${w==0?'su':''} ${mo==0&&d==1?'hol':''} ${[1,2,4,5].includes(w)?'pl':''}">${d}</button>`}sec(c+`</div><div class="mini">${mini(new Date(y,mo-1,1))}${mini(new Date(y,mo+1,1))}</div><p><small>Turuncu çizgi: antrenman günü</small></p><button id="pm" ${y==2027&&mo==0?'disabled':''}>‹ Önceki</button> <button id="nm">Sonraki ›</button></div>`);
+const st=s.st[today]||0,left=Math.max(0,s.step-st);sec(`<b>${left?left+' adım kaldı, hadi!':'Adım hedefi tamam!'}</b><progress max="${s.step}" value="${st}"></progress><input id="si" type="number" placeholder="Bugünkü adım" value="${st||''}"><p><small>Adımlar Sağlık uygulamasından alınır.</small></p>`);
+sec(`Toplam antrenman: <b>${Object.keys(s.x).length}</b><br><button class="p w" id="antbas">Antrenmana başla</button>`);
+pm.onclick=()=>{m=new Date(y,mo-1,1);render()};nm.onclick=()=>{m=new Date(y,mo+1,1);render()};
+v.querySelectorAll('[data-d]').forEach(b=>b.onclick=()=>{const k=b.dataset.d;s.x[k]?delete s.x[k]:(s.x[k]=1,beep(880));save();render()});
+si.onchange=()=>{s.st[today]=+si.value;save();render()};antbas.onclick=()=>go('list')}
+if(p=='list'){h.textContent='Antrenman günleri';Object.entries(D).forEach(([d,L])=>{sec(`<b>${GUN[d]}${new Date().getDay()==d?' (bugün)':''}</b>`);const q=v.lastElementChild,btn=(t,c,f)=>{const b=document.createElement('button');b.className=c;b.textContent=t;b.onclick=f;q.append(b)};L.forEach(([x,ad,se,rep])=>btn(`${ad}  ${se}×${rep}`,'w',()=>go('ex',x)));btn('▶ Antrenmanı başlat','p w',()=>{R={d,i:0,j:0,end:0};go('run')})})}
+if(p=='run'){const L=D[R.d];if(R.i>=L.length){h.textContent='Bitti! 💪';s.x[today]=1;save();sec('<div>Harika iş! Bugünün ✕ işareti atıldı.</div>');v.lastElementChild.className='gaz';[523,659,784].forEach((f,i)=>setTimeout(()=>beep(f,.3),i*200))}else{const[x,name,sets,rep,rest]=L[R.i];h.textContent=name;
+if(R.end){sec(`<center><div>Dinlen</div><b id="say" style="font-size:4rem"></b><p>${GAZ[(R.i+R.j)%GAZ.length]}</p><button class="p" id="art">+30 sn</button> <button id="gec">Geç</button><p>Sıradaki: ${name}, set ${R.j+1}</p></center>`);beatOn();const done=()=>{R.end=0;beep(990,.5);render()},t=()=>{const k=Math.ceil((R.end-Date.now())/1000);if(k<=0)done();else say.textContent=k};art.onclick=()=>{R.end+=30000;t()};gec.onclick=done;tm=setInterval(t,250);t()}
+else{sec(`<canvas id="cv"></canvas><p>Hareket ${R.i+1}/${L.length} · Set <b>${R.j+1}/${sets}</b> · ${rep}</p>Ağırlık (kg) <input id="wg" type="number" step="0.5" style="width:60px" value="${s.w[name]||''}"> Tekrar <input id="rp" type="number" style="width:60px"><button class="p w" id="bitti">Set bitti ✓</button>`);bitti.onclick=()=>{s.w[name]=wg.value;(s.log[today]=s.log[today]||[]).push([name,wg.value,rp.value]);save();beep(880);let wait=rest;if(++R.j>=sets){R.j=0;R.i++;wait=120}R.end=R.i<L.length?Date.now()+wait*1000:0;render()};try{three(E[x])}catch(err){alertBox('3B görüntü açılamadı.')}}}}
+if(p=='ex'){const e=E[a];h.textContent=e[0];sec(`<canvas id="cv"></canvas><p>${e[1]}, 2-3 tekrar payı bırak. Parmağınla sürükleyip döndür.</p><button class="p" id="ok">Set bitti</button> <button id="mz">🎵 Müzik</button> <span id="sc">0 set</span>`);let q=0;ok.onclick=()=>{sc.textContent=++q+' set';beep(990,.3)};mz.onclick=music;try{three(e)}catch(x){alertBox('3B görüntü bu cihazda açılamadı.')}}
+if(p=='kg'){h.textContent='Kilo takibi';const d=Object.keys(s.kg).sort();sec(`<input id="ki" type="number" step="0.1" placeholder="Bugünkü kilo"> <button class="p" id="ka">Kaydet</button>`);
+if(d.length){const w=d.map(k=>s.kg[k]),lo=Math.min(...w,s.goal)-1,hi=Math.max(...w)+1,Y=x=>110-(x-lo)/(hi-lo)*100;sec(`<svg viewBox="0 0 300 120" width="100%"><path d="M0 ${Y(s.goal)}H300" stroke="#2b9348" stroke-dasharray="5"/><polyline fill="none" stroke="#ff7a1a" stroke-width="3" points="${w.map((x,i)=>(w.length>1?i*290/(w.length-1):0)+5+','+Y(x))}"/>${w.map((x,i)=>`<circle r="4" cx="${(w.length>1?i*290/(w.length-1):0)+5}" cy="${Y(x)}"/>`).join('')}</svg>`+d.reverse().map(k=>`${k}: <b>${s.kg[k]} kg</b>`).join('<br>'))}
+ka.onclick=()=>{if(ki.value>0){s.kg[today]=+ki.value;save();render()}}}
+if(p=='photo'){h.textContent='Dönüşüm';sec(`<label class="b p">📷 Fotoğraf çek<input id="f" type="file" accept="image/*" capture="user" hidden></label> <button id="pl">▶ Sırayla oynat</button>`);const d=Object.keys(s.ph).sort();d.forEach(k=>sec(`<b>${k}</b><img src="${s.ph[k]}" alt="${k}">`));
+f.onchange=()=>{const i=new Image();i.onload=()=>{const c=document.createElement('canvas');c.width=360;c.height=i.height*360/i.width;const g=c.getContext('2d');g.drawImage(i,0,0,c.width,c.height);g.fillStyle='#fff';g.font='bold 20px sans-serif';g.fillText(today,10,c.height-12);const old=s.ph[today];s.ph[today]=c.toDataURL('image/jpeg',.7);s.x[today]=1;if(save())render();else old?s.ph[today]=old:delete s.ph[today]};i.src=URL.createObjectURL(f.files[0])};
+pl.onclick=()=>{if(!d.length)return;v.innerHTML='<img id="sl">';let j=0;const t=()=>{if(!sl.isConnected)return;sl.src=s.ph[d[j++%d.length]];setTimeout(t,700)};hist.push(['play']);bk.hidden=false;t()}}
+if(p=='goal'){h.textContent='Hedef ve kurallar';const d=Object.keys(s.kg).sort(),now=d.length?s.kg[d.at(-1)]:92;sec(`Şimdi <b>${now} kg</b>, hedef <b>${s.goal} kg</b>. Kalan: <b>${Math.max(0,now-s.goal).toFixed(1)} kg</b>`);sec('1. Haftada 4 antrenman.<br>2. Nefes tutma.<br>3. Uykun 7-9 saat olsun.<br>4. Ağrı veya kulak şikâyetinde dur.')}
+if(p=='set'){h.textContent='Ayarlar';sec(`Hedef kilo <input id="g" type="number" value="${s.goal}"><p>Adım hedefi <input id="ad" type="number" value="${s.step}"></p><button id="so">Sesler: ${s.snd?'açık':'kapalı'}</button> <button id="muz">🎵 Müzik aç/kapat</button><p><button id="sil">Tüm verileri sil</button></p>`);g.onchange=()=>{s.goal=+g.value||80;save()};ad.onchange=()=>{s.step=+ad.value||8000;save()};so.onclick=()=>{s.snd=!s.snd;save();render()};muz.onclick=music;sil.onclick=()=>{if(sil.dataset.ok){Object.assign(s,{x:{},kg:{},ph:{},st:{},w:{},log:{}});save();render()}else{sil.dataset.ok=1;sil.textContent='Emin misin? Tekrar dokun'}}}}
+function three(e){const r=new THREE.WebGLRenderer({canvas:cv,antialias:true,alpha:true});r.setSize(360,320,false);const sc=new THREE.Scene(),cam=new THREE.PerspectiveCamera(35,360/320,1,900);cam.position.set(0,20,330);cam.lookAt(0,0,0);
+sc.add(new THREE.HemisphereLight(0xffffff,0x667788,1.1));const G=new THREE.Group();G.rotation.y=.6;sc.add(G);
+const mat=c=>new THREE.MeshStandardMaterial({color:c}),skin=mat(0xd99a70),top=mat(0x1677c8),leg=mat(0x2d3a4a),iron=mat(0x333333),red=mat(0xe0332b);
+const add=(geo,ma,par=G)=>{const o=new THREE.Mesh(geo,ma);par.add(o);return o};
+const limb=(rad,ma)=>add(new THREE.CylinderGeometry(rad,rad*.8,1,12),ma),ball=(rad,ma)=>add(new THREE.SphereGeometry(rad,16,12),ma);
+const up=new THREE.Vector3(0,1,0),set=(o,a,b)=>{const d=b.clone().sub(a);o.position.copy(a).add(b).multiplyScalar(.5);o.scale.y=d.length();o.quaternion.setFromUnitVectors(up,d.normalize())};
+const torso=limb(13,top),head=ball(12,skin),sides=[-1,1].map(z=>({z,p:[limb(6,top),limb(5,skin),limb(8,leg),limb(6,leg)],j:[ball(7,top),ball(5,skin),ball(5,skin),ball(7,leg),ball(6,iron)]}));
+const disc=(par,x,rad,ma)=>{const o=add(new THREE.CylinderGeometry(rad,rad,5,20),ma,par);o.rotation.x=Math.PI/2;o.position.z=x};
+const weight=(len,rad)=>{const w=new THREE.Group();G.add(w);const rod=add(new THREE.CylinderGeometry(2,2,len,8),iron,w);rod.rotation.x=Math.PI/2;[-1,1].forEach(q=>{disc(w,q*len/2,rad,iron);disc(w,q*(len/2-6),rad*.7,red)});return w};
+const W=e[2]=='bar'?[weight(100,15)]:e[2]=='db'?[weight(24,9),weight(24,9)]:[];
+const floor=add(new THREE.CylinderGeometry(90,90,2,40),mat(0xcfe3f5));floor.position.y=-75;if(e[5]=='pull'){const o=add(new THREE.CylinderGeometry(3,3,90,8),iron);o.rotation.x=Math.PI/2;o.position.set(0,66,0)}
+let px=null;cv.onpointerdown=q=>px=q.clientX;cv.onpointermove=q=>{if(px!==null){G.rotation.y+=(q.clientX-px)/80;px=q.clientX}};cv.onpointerup=cv.onpointercancel=()=>px=null;
+(function loop(t){const u=(1-Math.cos(t/700))/2,P=e[3].map((x,i)=>x+(e[4][i]-x)*u),V=(i,z)=>new THREE.Vector3(P[i*2]-100,78-P[i*2+1],z);
+set(torso,V(1,0),V(4,0));head.position.copy(V(0,0));const hands=[];
+sides.forEach(o=>{const z=o.z*17,hz=o.z*11,two=o.z>0&&P.length>14,pts=[V(1,z),V(2,z),V(3,z),V(4,hz),V(two?7:5,hz),V(two?8:6,hz)];if(e[5]=='lat')[1,2].forEach(k=>pts[k].set(0,78-P[k*2+3],o.z*(17+P[k*2+2]-100)));[[0,1],[1,2],[3,4],[4,5]].forEach(([i,k],l)=>set(o.p[l],pts[i],pts[k]));[0,1,2,4,5].forEach((i,l)=>o.j[l].position.copy(pts[i]));hands.push(pts[2])});
+if(W.length==1)W[0].position.copy(V(3,0));else W.forEach((w,i)=>w.position.copy(hands[i]));
+r.render(sc,cam);if(cv.isConnected)raf=requestAnimationFrame(loop);else r.dispose()})(0)}
+render();
+</script><script src="native.js"></script></body></html>

@@ -1,0 +1,26 @@
+name: IPA
+on: [push, workflow_dispatch]
+jobs:
+  build:
+    runs-on: macos-15-intel
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - run: npm ci
+      - run: npx cap add ios
+      - run: |
+          cp resources/icon.png ios/App/App/Assets.xcassets/AppIcon.appiconset/AppIcon-512@2x.png
+          P=ios/App/App/Info.plist
+          /usr/libexec/PlistBuddy -c "Add :NSCameraUsageDescription string 'Gelişim fotoğrafı çekmek için'" $P
+          /usr/libexec/PlistBuddy -c "Add :NSHealthShareUsageDescription string 'Günlük adım sayını göstermek için'" $P
+          /usr/libexec/PlistBuddy -c "Add :NSHealthUpdateUsageDescription string 'Sağlık verisi yazılmaz'" $P
+      - run: xcodebuild -workspace ios/App/App.xcworkspace -scheme App -configuration Release -sdk iphoneos -derivedDataPath build CODE_SIGNING_ALLOWED=NO
+      - run: |
+          mkdir Payload
+          cp -R build/Build/Products/Release-iphoneos/App.app Payload/
+          codesign --force --deep --sign - Payload/App.app
+          codesign --force --sign - --entitlements App.entitlements Payload/App.app
+          zip -qr Hedef80.ipa Payload
+      - uses: actions/upload-artifact@v4
+        with: { name: Hedef80-ipa, path: Hedef80.ipa }
